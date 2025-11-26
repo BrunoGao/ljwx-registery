@@ -136,33 +136,31 @@ start_web_ui() {
     docker stop registry-ui registry-cache-ui 2>/dev/null || true
     docker rm registry-ui registry-cache-ui 2>/dev/null || true
 
-    # 启动业务仓库 UI（使用代理模式避免 CORS 问题）
+    # 启动业务仓库 UI（纯代理模式，支持远程访问）
     print_info "启动业务仓库 UI..."
     docker run -d \
         --name registry-ui \
         --restart=always \
         -p 8082:80 \
-        -e REGISTRY_URL=http://registry-private:5000 \
+        -e NGINX_PROXY_PASS_URL=http://registry-private:5000 \
         -e REGISTRY_TITLE="LJWX Private Registry" \
         -e DELETE_IMAGES=true \
         -e SHOW_CONTENT_DIGEST=true \
-        -e NGINX_PROXY_PASS_URL=http://registry-private:5000 \
         -e SINGLE_REGISTRY=true \
         --link registry-private:registry-private \
         joxit/docker-registry-ui:latest
     print_success "业务仓库 UI 启动完成"
 
-    # 启动缓存仓库 UI（使用代理模式避免 CORS 问题）
+    # 启动缓存仓库 UI（纯代理模式，支持远程访问）
     print_info "启动缓存仓库 UI..."
     docker run -d \
         --name registry-cache-ui \
         --restart=always \
         -p 8083:80 \
-        -e REGISTRY_URL=http://registry-cache:5001 \
+        -e NGINX_PROXY_PASS_URL=http://registry-cache:5001 \
         -e REGISTRY_TITLE="DockerHub Cache Registry" \
         -e DELETE_IMAGES=false \
         -e SHOW_CONTENT_DIGEST=true \
-        -e NGINX_PROXY_PASS_URL=http://registry-cache:5001 \
         -e SINGLE_REGISTRY=true \
         --link registry-cache:registry-cache \
         joxit/docker-registry-ui:latest
