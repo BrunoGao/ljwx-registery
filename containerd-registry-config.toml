@@ -1,0 +1,23 @@
+# containerd registry mirrors 配置片段
+# 将以下内容添加到 /etc/containerd/config.toml 中的相应位置
+
+# ========================================
+# Registry Mirrors 配置
+# ========================================
+[plugins."io.containerd.grpc.v1.cri".registry]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors]
+    # 业务私有镜像仓库
+    [plugins."io.containerd.grpc.v1.cri".registry.mirrors."localhost:5000"]
+      endpoint = ["http://localhost:5000"]
+
+    # Docker Hub 代理缓存
+    [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
+      endpoint = ["http://localhost:5001"]
+
+  # 配置 insecure registry（因为使用 HTTP）
+  [plugins."io.containerd.grpc.v1.cri".registry.configs]
+    [plugins."io.containerd.grpc.v1.cri".registry.configs."localhost:5000".tls]
+      insecure_skip_verify = true
+
+    [plugins."io.containerd.grpc.v1.cri".registry.configs."localhost:5001".tls]
+      insecure_skip_verify = true

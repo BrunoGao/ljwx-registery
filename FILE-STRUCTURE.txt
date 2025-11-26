@@ -1,0 +1,159 @@
+本地 Docker Registry 项目文件结构
+=====================================
+
+项目根目录: /Users/brunogao/work/codes/tools/macos/registery
+
+📁 项目结构
+-----------
+
+registery/
+│
+├── 📘 核心文档 (4 个)
+│   ├── README.md                       # 项目入口，快速开始指南 (5.4 KB)
+│   ├── DEV-REGISTRY-SETUP.md           # 完整部署和使用文档 (20 KB)
+│   ├── VERIFICATION-CHECKLIST.md       # 30 项验证清单 (11 KB)
+│   └── PROJECT-SUMMARY.md              # 项目总结文档 (12 KB)
+│
+├── 🚀 一键安装脚本 (1 个)
+│   └── install-local-registry.sh       # 一键部署全部服务 (9.5 KB) ⭐
+│
+├── 🔧 分步部署脚本 (6 个)
+│   ├── 01-create-directories.sh        # 创建目录结构 (602 B)
+│   ├── 02-start-registry-private.sh    # 启动业务仓库 (889 B)
+│   ├── 03-start-registry-cache.sh      # 启动缓存仓库 (934 B)
+│   ├── 04-start-registry-ui.sh         # 启动 Web UI (2.1 KB)
+│   ├── 05-configure-containerd.sh      # 配置 containerd (1.4 KB)
+│   └── 06-verify-cache.sh              # 验证缓存功能 (2.7 KB)
+│
+├── ⚙️ 配置文件 (3 个)
+│   ├── config-private-registry.yml     # 业务仓库配置 (285 B)
+│   ├── config-cache-registry.yml       # 缓存仓库配置 (365 B)
+│   └── containerd-registry-config.toml # containerd 配置片段 (968 B)
+│
+└── 📂 examples/ (示例文件)
+    ├── build-push-example.sh           # 构建推送示例 (1.6 KB)
+    ├── deployment-stock-recommender.yaml # K8s Deployment (1.6 KB)
+    └── Dockerfile.example              # Dockerfile 示例 (1.1 KB)
+
+总计: 17 个文件，约 70 KB
+
+
+🎯 快速使用指南
+---------------
+
+1. 阅读文档
+   └─> 从 README.md 开始
+       └─> 查看 DEV-REGISTRY-SETUP.md 了解详情
+
+2. 部署服务
+   └─> 运行 install-local-registry.sh（推荐）
+       或
+       └─> 依次执行 01-06 脚本（手动部署）
+
+3. 验证部署
+   └─> 使用 VERIFICATION-CHECKLIST.md 进行验证
+
+4. 开始使用
+   └─> 参考 examples/ 目录中的示例
+
+
+📋 文件用途说明
+---------------
+
+【必读文档】
+  ✓ README.md                    - 项目概览，快速入门
+  ✓ DEV-REGISTRY-SETUP.md        - 完整技术文档（必读）
+
+【部署执行】
+  ✓ install-local-registry.sh    - 一键安装（推荐使用）
+  ✓ 01-06 脚本                   - 分步执行（可选）
+
+【验证测试】
+  ✓ VERIFICATION-CHECKLIST.md    - 30 项测试清单
+  ✓ 06-verify-cache.sh           - 缓存验证脚本
+
+【参考资料】
+  ✓ PROJECT-SUMMARY.md           - 项目总结（完整概览）
+  ✓ examples/                    - 使用示例代码
+
+
+🔑 关键文件权限
+---------------
+
+所有 .sh 脚本已设置可执行权限 (chmod +x)：
+  • install-local-registry.sh     ✓
+  • 01-create-directories.sh      ✓
+  • 02-start-registry-private.sh  ✓
+  • 03-start-registry-cache.sh    ✓
+  • 04-start-registry-ui.sh       ✓
+  • 05-configure-containerd.sh    ✓
+  • 06-verify-cache.sh            ✓
+  • examples/build-push-example.sh ✓
+
+
+🌐 生成的服务端口
+-----------------
+
+部署完成后，以下端口将被占用：
+
+  5000  - registry-private (业务镜像仓库 API)
+  5001  - registry-cache (Docker Hub 缓存 API)
+  8082  - registry-ui (业务仓库 Web UI)
+  8083  - registry-cache-ui (缓存仓库 Web UI)
+
+
+💾 数据存储位置
+---------------
+
+部署后，数据将存储在以下目录（服务器上）：
+
+  /opt/registry/private/data/     - 业务镜像数据
+  /opt/registry/private/config.yml - 业务仓库配置
+  /opt/registry/cache/data/       - 缓存镜像数据
+  /opt/registry/cache/config/     - 缓存仓库配置
+
+
+📦 Docker 容器列表
+------------------
+
+部署后将创建 4 个 Docker 容器：
+
+  1. registry-private      (registry:2)
+  2. registry-cache        (registry:2)
+  3. registry-ui           (joxit/docker-registry-ui:latest)
+  4. registry-cache-ui     (joxit/docker-registry-ui:latest)
+
+所有容器配置了自动重启 (--restart=always)
+
+
+🚦 下一步行动
+-------------
+
+1. 【立即】将本目录复制到 Linux 服务器
+   scp -r * user@server:/tmp/registry-setup/
+
+2. 【立即】在服务器上运行安装脚本
+   cd /tmp/registry-setup
+   ./install-local-registry.sh
+
+3. 【安装后】配置 containerd（如使用 k8s）
+   按照脚本输出提示操作
+
+4. 【验证】使用验证清单确认部署成功
+   参考 VERIFICATION-CHECKLIST.md
+
+5. 【培训】团队成员阅读 README.md 和 DEV-REGISTRY-SETUP.md
+
+
+📞 支持与反馈
+-------------
+
+如有问题：
+  1. 查阅 DEV-REGISTRY-SETUP.md 常见问题章节
+  2. 联系 DevOps 团队
+  3. 提交 Issue（如有代码仓库）
+
+
+---
+文档生成时间: 2024-11-26
+项目版本: v1.0.0
