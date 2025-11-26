@@ -3,6 +3,23 @@
 
 echo "启动 registry Web UI..."
 
+# 检测操作系统
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    # macOS：使用 Docker 容器链接
+    PRIVATE_URL="http://registry-private:5000"
+    CACHE_URL="http://registry-cache:5001"
+    LINK_PRIVATE="--link registry-private:registry-private"
+    LINK_CACHE="--link registry-cache:registry-cache"
+    echo "检测到 macOS，使用容器链接模式"
+else
+    # Linux：使用 localhost
+    PRIVATE_URL="http://localhost:5000"
+    CACHE_URL="http://localhost:5001"
+    LINK_PRIVATE=""
+    LINK_CACHE=""
+    echo "检测到 Linux，使用 localhost 模式"
+fi
+
 # ========================================
 # 1. 业务仓库 UI (registry-ui)
 # ========================================
@@ -18,17 +35,18 @@ docker run -d \
   --name registry-ui \
   --restart=always \
   -p 8082:80 \
-  -e REGISTRY_URL=http://localhost:5000 \
+  -e REGISTRY_URL=$PRIVATE_URL \
   -e REGISTRY_TITLE="LJWX Private Registry" \
   -e DELETE_IMAGES=true \
   -e SHOW_CONTENT_DIGEST=true \
-  -e NGINX_PROXY_PASS_URL=http://localhost:5000 \
+  -e NGINX_PROXY_PASS_URL=$PRIVATE_URL \
   -e SINGLE_REGISTRY=true \
+  $LINK_PRIVATE \
   joxit/docker-registry-ui:latest
 
 echo "✓ registry-ui 启动完成"
 echo "  访问地址: http://<服务器IP>:8082"
-echo "  Registry: http://localhost:5000"
+echo "  Registry: $PRIVATE_URL"
 
 # ========================================
 # 2. 缓存仓库 UI (registry-cache-ui)
@@ -45,17 +63,18 @@ docker run -d \
   --name registry-cache-ui \
   --restart=always \
   -p 8083:80 \
-  -e REGISTRY_URL=http://localhost:5001 \
+  -e REGISTRY_URL=$CACHE_URL \
   -e REGISTRY_TITLE="DockerHub Cache Registry" \
   -e DELETE_IMAGES=false \
   -e SHOW_CONTENT_DIGEST=true \
-  -e NGINX_PROXY_PASS_URL=http://localhost:5001 \
+  -e NGINX_PROXY_PASS_URL=$CACHE_URL \
   -e SINGLE_REGISTRY=true \
+  $LINK_CACHE \
   joxit/docker-registry-ui:latest
 
 echo "✓ registry-cache-ui 启动完成"
 echo "  访问地址: http://<服务器IP>:8083"
-echo "  Registry: http://localhost:5001"
+echo "  Registry: $CACHE_URL"
 
 # ========================================
 # 总结
